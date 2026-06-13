@@ -1,0 +1,54 @@
+# RuboCop configuration for the Ruby code emitted by @codama/renderers-ruby
+# (e2e fixtures under e2e/*/generated and the e2e smoke tests).
+#
+# Philosophy: real issues are fixed in the templates/visitors so the generated
+# code is idiomatic Ruby. Only cops that fundamentally conflict with code
+# generation from an IDL are relaxed, each with a justification below.
+
+AllCops:
+  TargetRubyVersion: 3.1
+  NewCops: enable
+  SuggestExtensions: false
+
+# Generated classes mirror the shape of the source IDL: accounts/instructions
+# get one statement per field and builders one parameter per account. Their
+# size scales with the program definition, not with code complexity, so size
+# metrics are meaningless here. The shared Borsh/PDA runtime is also measured
+# by these cops (e.g. the RFC 8032 on-curve check), where splitting the math
+# into smaller methods would hurt auditability against the reference spec.
+Metrics/AbcSize:
+  Enabled: false
+Metrics/BlockLength:
+  Enabled: false
+Metrics/ClassLength:
+  Enabled: false
+Metrics/CyclomaticComplexity:
+  Enabled: false
+Metrics/MethodLength:
+  Enabled: false
+Metrics/ModuleLength:
+  Enabled: false
+Metrics/ParameterLists:
+  Enabled: false
+Metrics/PerceivedComplexity:
+  Enabled: false
+
+# Every generated file re-opens the program module (`module MyProgram`);
+# documenting that wrapper in each file would be pure noise. The classes and
+# modules inside it carry their own generated doc comments.
+Style/Documentation:
+  Enabled: false
+
+# `Reader#bool` reads a Borsh-encoded boolean off the wire. It is named after
+# the wire type for symmetry with `u8`/`str`/`pubkey` and `Writer#bool`, not a
+# predicate about the reader itself.
+Naming/PredicateMethod:
+  AllowedMethods:
+    - bool
+
+Layout/LineLength:
+  Max: 120
+  # Doc comments reproduce IDL-provided documentation and field types
+  # verbatim; breaking those sentences would garble the source docs.
+  AllowedPatterns:
+    - '\A\s*#'

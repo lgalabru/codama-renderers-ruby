@@ -1,0 +1,7 @@
+{% extends "layout.njk" %}
+{% block main %}
+
+{% for require in requires %}
+require_relative '{{ require }}'
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "layout.njk" %}
+{% block main %}
+
+module {{ moduleName }}
+  # Base class for every error raised by the generated `{{ programName }}`
+  # client. Rescue this to handle any failure coming from this library; all
+  # error messages are prefixed with `{{ programName }}:` so call sites are
+  # easy to grep.
+  class Error < StandardError; end
+end
+{% endblock %}

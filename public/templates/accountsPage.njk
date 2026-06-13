@@ -1,0 +1,11 @@
+{% extends "layout.njk" %}
+{% block main %}
+
+{% if requires %}
+{{ requires }}
+
+{% endif %}
+module {{ moduleName }}
+{{ body }}
+end
+{% endblock %}

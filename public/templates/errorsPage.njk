@@ -1,0 +1,42 @@
+{% extends "layout.njk" %}
+{% block main %}
+
+require_relative 'shared/errors'
+
+module {{ moduleName }}
+  # An error returned by the on-chain `{{ programName }}` program. Carries the
+  # numeric error code and, when the code is known, the message declared in
+  # the IDL.
+  class ProgramError < Error
+    attr_reader :code
+
+    def initialize(code, message = nil)
+      @code = code
+      super(message || "{{ programName }}: unknown program error code #{code}")
+    end
+  end
+
+  # Program error codes and messages.
+  module Errors
+{% for error in errors %}
+    {{ error.constName }} = {{ error.code }}
+{% endfor %}
+
+    MESSAGES = {
+{% for error in errors %}
+      {{ error.code }} => {{ error.messageLiteral }}{{ ',' if not loop.last }}
+{% endfor %}
+    }.freeze
+
+    # Returns the error message for the given error code, or nil if unknown.
+    def self.message(code)
+      MESSAGES[code]
+    end
+
+    # Builds a ProgramError for the given error code.
+    def self.from_code(code)
+      ProgramError.new(code, MESSAGES[code])
+    end
+  end
+end
+{% endblock %}
